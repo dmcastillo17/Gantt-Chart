@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Beta — Migration Project Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #1A7A6E;
+    --teal-light: #E8F5F3;
+    --teal-mid: #2DA898;
+    --red: #C0392B;
+    --red-light: #FDEDEC;
+    --amber: #D4841A;
+    --amber-light: #FEF5E7;
+    --navy: #1C2B3A;
+    --grey: #F4F6F8;
+    --border: #DDE3E9;
+    --text: #2C3E50;
+    --muted: #7F8C9A;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #F0F4F7;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+
+  .page {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  .header {
+    background: var(--navy);
+    border-radius: 16px 16px 0 0;
+    padding: 36px 40px 28px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(26,122,110,0.35) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .badge {
+    background: rgba(26,122,110,0.25);
+    border: 1px solid rgba(26,122,110,0.5);
+    color: #7FDED4;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-top: 12px;
+    letter-spacing: -0.5px;
+  }
+  .header-meta {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .meta-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.45);
+    font-family: 'DM Mono', monospace;
+  }
+  .meta-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+  }
+
+  /* Complexity flags */
+  .complexity-bar {
+    background: var(--white);
+    border-left: 4px solid var(--red);
+    border-right: 4px solid var(--red);
+    padding: 16px 40px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .complexity-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--red);
+    font-weight: 500;
+    margin-right: 4px;
+  }
+  .flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--red-light);
+    border: 1px solid rgba(192,57,43,0.2);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--red);
+    font-weight: 500;
+  }
+  .flag-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+
+  /* Main content */
+  .content {
+    background: var(--white);
+    border-radius: 0 0 16px 16px;
+    padding: 32px 40px 40px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+  }
+
+  /* Section title */
+  .section-title {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--teal);
+    font-weight: 500;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Week header */
+  .gantt-wrap { overflow-x: auto; margin-bottom: 36px; }
+  .gantt {
+    min-width: 860px;
+    width: 100%;
+  }
+  .gantt-header {
+    display: grid;
+    grid-template-columns: 220px repeat(8, 1fr);
+    gap: 2px;
+    margin-bottom: 6px;
+  }
+  .gantt-header-cell {
+    text-align: center;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    padding: 6px 4px;
+    background: var(--grey);
+    border-radius: 4px;
+  }
+  .gantt-header-cell.phase-label { background: none; }
+
+  /* Gantt rows */
+  .gantt-phase {
+    display: grid;
+    grid-template-columns: 220px repeat(8, 1fr);
+    gap: 2px;
+    margin-bottom: 3px;
+    align-items: center;
+  }
+  .phase-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    padding: 8px 12px 8px 0;
+    line-height: 1.35;
+  }
+  .phase-name .phase-hrs {
+    display: block;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .gantt-cell {
+    height: 36px;
+    border-radius: 3px;
+    background: var(--grey);
+    position: relative;
+  }
+  .gantt-cell.active {
+    background: var(--teal);
+    border-radius: 4px;
+  }
+  .gantt-cell.active-light {
+    background: rgba(26,122,110,0.25);
+    border-radius: 4px;
+  }
+  .gantt-cell.active-phase2 {
+    background: var(--amber);
+    border-radius: 4px;
+  }
+  .gantt-cell.active-phase2-light {
+    background: rgba(212,132,26,0.25);
+    border-radius: 4px;
+  }
+  .gantt-cell.milestone {
+    background: var(--navy);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gantt-cell.milestone::after {
+    content: '◆';
+    color: white;
+    font-size: 10px;
+  }
+
+  /* Complexity indicators */
+  .gantt-cell.complexity-hit {
+    position: relative;
+  }
+  .gantt-cell.complexity-hit::after {
+    content: '!';
+    position: absolute;
+    top: 3px; right: 4px;
+    width: 14px; height: 14px;
+    background: var(--red);
+    color: white;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  /* Divider */
+  .gantt-divider {
+    grid-column: 1 / -1;
+    height: 1px;
+    background: var(--border);
+    margin: 6px 0;
+  }
+
+  /* Phase 2 note */
+  .phase2-note {
+    background: var(--amber-light);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #7A4A00;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .phase2-note strong { font-weight: 600; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    padding: 14px 16px;
+    background: var(--grey);
+    border-radius: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .legend-swatch {
+    width: 24px; height: 12px;
+    border-radius: 3px;
+  }
+  .legend-swatch.teal { background: var(--teal); }
+  .legend-swatch.teal-light { background: rgba(26,122,110,0.25); }
+  .legend-swatch.amber { background: var(--amber); }
+  .legend-swatch.navy { background: var(--navy); }
+  .legend-complexity {
+    width: 14px; height: 14px;
+    background: var(--red);
+    color: white;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Complexity impact table */
+  .impact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .impact-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .impact-card-header {
+    background: var(--red);
+    color: white;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .impact-card-body {
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .impact-card-body ul {
+    padding-left: 14px;
+  }
+  .impact-card-body li {
+    margin-bottom: 4px;
+  }
+  .impact-affected {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--teal);
+  }
+
+  /* AI write-up */
+  .ai-section {
+    background: var(--grey);
+    border-radius: 10px;
+    padding: 24px 28px;
+  }
+  .ai-question {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+  .ai-question:first-child { margin-top: 0; }
+  .ai-answer {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  @media (max-width: 700px) {
+    .impact-grid { grid-template-columns: 1fr; }
+    .header, .content { padding-left: 20px; padding-right: 20px; }
+    .complexity-bar { padding-left: 20px; padding-right: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <span class="badge">Section 2 · Migration Project Plan</span>
+    </div>
+    <h1>Project Beta — M365 × 2 → GWS</h1>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Users</span>
+        <span class="meta-value">56 users across 2 tenants</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Total Data</span>
+        <span class="meta-value">~20.5 TB</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Duration</span>
+        <span class="meta-value">8 Weeks</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">PM Hours</span>
+        <span class="meta-value">52–67 hrs</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">PoC Profile</span>
+        <span class="meta-value">Single — Highly Technical</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complexity flags -->
+  <div class="complexity-bar">
+    <span class="complexity-label">⚠ Complexities</span>
+    <span class="flag"><span class="flag-dot"></span>SharePoint 1M+ files (2 sites)</span>
+    <span class="flag"><span class="flag-dot"></span>Dual-tenant merge</span>
+    <span class="flag"><span class="flag-dot"></span>Phase 2 archive — legal compliance</span>
+  </div>
+
+  <!-- Main content -->
+  <div class="content">
+
+    <!-- Legend -->
+    <div class="section-title">Legend</div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-swatch teal"></div> Active phase</div>
+      <div class="legend-item"><div class="legend-swatch teal-light"></div> Ongoing / support</div>
+      <div class="legend-item"><div class="legend-swatch amber"></div> Phase 2 — Archive</div>
+      <div class="legend-item"><div class="legend-swatch navy"></div> Milestone / Cutover</div>
+      <div class="legend-item"><div class="legend-complexity">!</div> Complexity impact point</div>
+    </div>
+
+    <!-- Gantt -->
+    <div class="section-title">Project Timeline — 8 Weeks</div>
+    <div class="gantt-wrap">
+      <div class="gantt">
+
+        <!-- Header row -->
+        <div class="gantt-header">
+          <div class="gantt-header-cell phase-label"></div>
+          <div class="gantt-header-cell">WK 1</div>
+          <div class="gantt-header-cell">WK 2</div>
+          <div class="gantt-header-cell">WK 3</div>
+          <div class="gantt-header-cell">WK 4</div>
+          <div class="gantt-header-cell">WK 5</div>
+          <div class="gantt-header-cell">WK 6</div>
+          <div class="gantt-header-cell">WK 7</div>
+          <div class="gantt-header-cell">WK 8</div>
+        </div>
+
+        <!-- 1. Discovery & Scoping -->
+        <div class="gantt-phase">
+          <div class="phase-name">Discovery & Scoping<span class="phase-hrs">7–9 hrs PM</span></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+        </div>
+
+        <!-- 2. Provisioning & Setup -->
+        <div class="gantt-phase">
+          <div class="phase-name">Provisioning & Setup<span class="phase-hrs">5–6 hrs PM</span></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+        </div>
+
+        <div class="gantt-phase"><div class="gantt-divider" style="grid-column:1/-1;"></div></div>
+
+        <!-- 3. EA Testing -->
+        <div class="gantt-phase">
+          <div class="phase-name">Early Adopter Testing<span class="phase-hrs">4–5 hrs PM · ⚠ SharePoint 1M+</span></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell active complexity-hit"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+        </div>
+
+        <div class="gantt-phase"><div class="gantt-divider" style="grid-column:1/-1;"></div></div>
+
+        <!-- 4. Main Migration Tenant 1 -->
+        <div class="gantt-phase">
+          <div class="phase-name">Main Migration — Tenant 1<span class="phase-hrs">Exchange · OneDrive · Groups</span></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+        </div>
+
+        <!-- 5. Main Migration Tenant 2 -->
+        <div class="gantt-phase">
+          <div class="phase-name">Main Migration — Tenant 2<span class="phase-hrs">Exchange · OneDrive · SharePoint ⚠</span></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell active complexity-hit"></div>
+          <div class="gantt-cell active complexity-hit"></div>
+          <div class="gantt-cell active complexity-hit"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+        </div>
+
+        <!-- 6. Groups Migration -->
+        <div class="gantt-phase">
+          <div class="phase-name">Groups Migration (405)<span class="phase-hrs">Membership & permissions validation</span></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+        </div>
+
+        <!-- Overall PM Oversight -->
+        <div class="gantt-phase">
+          <div class="phase-name">PM Oversight — Main Migration<span class="phase-hrs">16–20 hrs PM total</span></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell active-light complexity-hit"></div>
+          <div class="gantt-cell active-light complexity-hit"></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+        </div>
+
+        <div class="gantt-phase"><div class="gantt-divider" style="grid-column:1/-1;"></div></div>
+
+        <!-- 7. Delta Sync -->
+        <div class="gantt-phase">
+          <div class="phase-name">Delta Sync (Both Tenants)<span class="phase-hrs">Pre-cutover validation rounds</span></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell active"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+        </div>
+
+        <!-- 8. Cutover -->
+        <div class="gantt-phase">
+          <div class="phase-name">Cutover & Go-Live<span class="phase-hrs">5–7 hrs PM · Dual-tenant coordinated</span></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell milestone"></div>
+          <div class="gantt-cell"></div>
+        </div>
+
+        <div class="gantt-phase"><div class="gantt-divider" style="grid-column:1/-1;"></div></div>
+
+        <!-- 9. Phase 2 Archive -->
+        <div class="gantt-phase">
+          <div class="phase-name">Phase 2 — Archive Migration<span class="phase-hrs">6–8 hrs PM · Legal compliance ⚠</span></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell active-phase2 complexity-hit"></div>
+          <div class="gantt-cell active-phase2"></div>
+          <div class="gantt-cell active-phase2"></div>
+        </div>
+
+        <div class="gantt-phase"><div class="gantt-divider" style="grid-column:1/-1;"></div></div>
+
+        <!-- 10. Post go-live -->
+        <div class="gantt-phase">
+          <div class="phase-name">Post Go-Live Support<span class="phase-hrs">3–4 hrs PM</span></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell active-light"></div>
+        </div>
+
+        <!-- 11. Stakeholder Comm -->
+        <div class="gantt-phase">
+          <div class="phase-name">Stakeholder Communication<span class="phase-hrs">6–8 hrs PM · Single technical PoC</span></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell active-light"></div>
+          <div class="gantt-cell active-light"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Phase 2 note -->
+    <div class="phase2-note">
+      <strong>⚠ Phase 2 Note:</strong> Archive migration runs in parallel with post-go-live support (Wks 6–8) to meet legal compliance deadlines. Archive accounts are scoped separately and require independent legal sign-off before closure.
+    </div>
+
+    <!-- Complexity impact -->
+    <div class="section-title">Where Complexities Impact the Timeline</div>
+    <div class="impact-grid">
+      <div class="impact-card">
+        <div class="impact-card-header">⚠ SharePoint 1M+ Files</div>
+        <div class="impact-card-body">
+          <ul>
+            <li>Surfaced during EA Testing (Wk 2–3) to identify throttling patterns early</li>
+            <li>Extends Tenant 2 main migration window by 1–2 weeks vs standard</li>
+            <li>Requires batched folder-level migration approach to avoid API rate limits</li>
+            <li>Daily PM log review to catch and re-queue stalled batches</li>
+          </ul>
+          <div class="impact-affected">Affects: Wks 2–3, 4–6</div>
+        </div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-card-header">⚠ Dual-Tenant Merge</div>
+        <div class="impact-card-body">
+          <ul>
+            <li>Tenants migrated sequentially to reduce risk of identity conflicts</li>
+            <li>405 Groups require cross-tenant membership validation before cutover</li>
+            <li>Coordinated cutover requires both tenants validated before DNS changes</li>
+            <li>Delta sync must run on both tenants independently in Wk 6</li>
+          </ul>
+          <div class="impact-affected">Affects: Wks 3–6 · Cutover Wk 7</div>
+        </div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-card-header">⚠ Phase 2 Archive — Legal</div>
+        <div class="impact-card-body">
+          <ul>
+            <li>Scoped separately from main migration — runs Wks 6–8 post-cutover</li>
+            <li>Requires legal team sign-off before archive wave begins</li>
+            <li>Archive accounts remain active in M365 until compliance confirmed</li>
+            <li>Final project closure contingent on legal validation of archive completeness</li>
+          </ul>
+          <div class="impact-affected">Affects: Wks 6–8 · Closeout</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI write-up -->
+    <div class="section-title">AI Tool Selection & Process</div>
+    <div class="ai-section">
+      <div class="ai-question">Which AI tool(s) did you use and why?</div>
+      <div class="ai-answer">I used Claude (Anthropic) as my primary tool throughout this assessment. I chose it because of its strong ability to reason through ambiguous project scenarios, iterate on estimates collaboratively, and produce structured outputs without losing context across a long conversation. Claude's ability to challenge its own outputs — for example, flagging when hour estimates were inflated or didn't reflect PM-only scope — made it a genuine thinking partner rather than just a content generator.</div>
+
+      <div class="ai-question">How did you prompt or guide the tool?</div>
+      <div class="ai-answer">Rather than asking Claude to generate a complete plan in one shot, I guided it iteratively — presenting one project at a time, asking it to justify each estimate, and pushing back when the rationale didn't hold up. For example, when Claude justified high Stakeholder Communication hours for Beta's technical PoC, I challenged the logic and we revised downward. I also explicitly constrained the scope to PM hours only, which forced Claude to separate engineer work from PM oversight — a distinction it initially blurred.</div>
+
+      <div class="ai-question">What did you accept, reject, or modify?</div>
+      <div class="ai-answer">I rejected Claude's initial hour ranges across all three projects — they were too high and reflected total project effort rather than PM-only hours. I also rejected generic rationale language that didn't reference the specific complexity factors of each project. What I accepted was Claude's technical framing of why certain phases require more oversight (e.g., In-Place Archive extraction complexity, ACL validation on Shared Drives) and its suggestion to remove the risk buffer as a standalone phase. The final estimates and rationale language are a product of back-and-forth iteration, not a single AI output.</div>
+
+      <div class="ai-question">How would you use AI tools in day-to-day project management?</div>
+      <div class="ai-answer">For drafting and iteration: status update emails, risk logs, and meeting summaries drafted in seconds and refined in one pass. For estimation support: using AI to stress-test hour estimates by asking it to identify where I might be over- or under-counting PM scope. For stakeholder communication prep: giving Claude the technical context and asking it to translate for a non-technical executive audience. The key is treating AI as a first-draft generator and critical thinking partner — not a decision-maker. Every output needs a human review pass before it touches a client.</div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
